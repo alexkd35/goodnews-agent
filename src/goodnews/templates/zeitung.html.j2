@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  {{ font_css|safe }}
+  :root { --paper:#F2EEE4; --ink:#141414; --grey:#5B5750; --red:#B8321F; --fit:1; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: Newsreader, Georgia, serif; -webkit-font-smoothing: antialiased; }
+  .slide { width: 1080px; height: 1350px; padding: 72px 84px 64px; display: flex; flex-direction: column; overflow: hidden; }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
+  .rule2 { border-top: 6px solid var(--ink); border-bottom: 1.5px solid var(--ink); height: 13px; }
+  .rule { border-top: 1.5px solid var(--ink); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 18px; border-top: 1.5px solid var(--ink); color: var(--grey); }
+
+  /* Titelseite */
+  .masthead { font-weight: 700; font-size: calc(132px * var(--fit)); line-height: .92; letter-spacing: -0.035em; margin: 40px 0 28px; }
+  .masthead em { font-style: italic; font-weight: 400; }
+  .index { margin-top: 36px; display: flex; flex-direction: column; }
+  .index-row { display: grid; grid-template-columns: 80px 1fr; gap: 0 24px; padding: calc(20px * var(--fit)) 0; border-top: 1.5px solid var(--ink); align-items: baseline; }
+  .index-row .num { font-family: Newsreader, serif; font-weight: 700; font-size: 44px; color: var(--red); }
+  .index-row .hl { font-size: calc(40px * var(--fit)); line-height: 1.15; font-weight: 600; }
+  .index-row .cat { grid-column: 2; color: var(--grey); margin-top: 6px; font-size: 19px; }
+
+  /* Artikel */
+  .fact { font-weight: 700; font-size: calc(220px * var(--fit)); line-height: .9; letter-spacing: -0.04em; color: var(--red); margin: 56px 0 8px; }
+  .headline { font-weight: 700; font-size: calc(92px * var(--fit)); line-height: 1.0; letter-spacing: -0.025em; margin: 0; }
+  .fact.alt { font-style: italic; font-weight: 400; font-size: calc(150px * var(--fit)); line-height: .95; }
+  .lead { font-size: calc(42px * var(--fit)); line-height: 1.38; margin: 36px 0 0; max-width: 880px; }
+  .lead::first-letter { font-weight: 700; font-size: 2.55em; float: left; line-height: .82; margin: 8px 12px 0 0; color: var(--red); }
+  .source { margin-top: 40px; color: var(--grey); }
+
+  /* Schluss */
+  .bye { font-style: italic; font-size: calc(190px * var(--fit)); line-height: .9; letter-spacing: -0.04em; margin: 120px 0 40px; }
+  .outro-text { font-size: 44px; line-height: 1.3; max-width: 860px; margin: 0; }
+  .sources { margin-top: 64px; color: var(--grey); line-height: 1.6; font-size: 20px; }
+</style>
+</head>
+<body>
+{% if slide.kind == "cover" %}
+<div class="slide">
+  <div class="rule2"></div>
+  <div class="bar mono"><span>Ausgabe {{ issue }}</span><span>{{ date_long }}</span></div>
+  <div class="rule"></div>
+  <h1 class="masthead">Die gute<br><em>Nachricht</em></h1>
+  <div class="mono" style="color:var(--grey)">{{ items|length }} Meldungen, die heute zählen</div>
+  <div class="index">
+    {% for it in items %}
+    <div class="index-row">
+      <span class="num">{{ loop.index }}</span>
+      <span class="hl">{{ it.headline }}</span>
+      <span class="cat mono">{{ it.category }} · {{ it.source_name }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="foot mono"><span>{{ handle }}</span><span>Weiterblättern →</span></div>
+</div>
+
+{% elif slide.kind == "item" %}
+{% set it = slide.item %}
+<div class="slide">
+  <div class="rule2"></div>
+  <div class="bar mono"><span>Nr. {{ slide.number }} — {{ it.category }}</span><span>{{ date_short }}</span></div>
+  <div class="rule"></div>
+  {% if it.key_fact %}<div class="fact">{{ it.key_fact }}</div>{% else %}<div class="fact alt">{{ slide.title }}</div>{% endif %}
+  <div style="margin-top:auto">
+    <h2 class="headline">{{ it.headline }}</h2>
+    <p class="lead">{{ it.text }}</p>
+    <div class="source mono">Quelle: {{ it.source_name }} · {{ it.published }}</div>
+  </div>
+  <div class="foot mono" style="margin-top:56px"><span>{{ handle }}</span><span>{{ slide.page }} / {{ total }}</span></div>
+</div>
+
+{% else %}
+<div class="slide">
+  <div class="rule2"></div>
+  <div class="bar mono"><span>Ausgabe {{ issue }}</span><span>{{ date_short }}</span></div>
+  <div class="rule"></div>
+  <div class="bye">Bis morgen.</div>
+  <p class="outro-text">Jeden Tag ein paar Nachrichten, die zeigen, was gelingt. Folge {{ handle }} und teile die Ausgabe mit jemandem, der sie heute braucht.</p>
+  <div class="sources mono">Quellen dieser Ausgabe: {{ slide.sources }}</div>
+  <div class="foot mono"><span>{{ handle }}</span><span>{{ slide.page }} / {{ total }}</span></div>
+</div>
+{% endif %}
+</body>
+</html>

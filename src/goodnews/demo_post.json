@@ -1,0 +1,75 @@
+{
+  "cover_title": "6 gute Nachrichten, die du verpasst hast",
+  "cover_subtitle": "Gesundheit, Wissenschaft und Energie, geprüft an seriösen Quellen.",
+  "caption_intro": "🌍 Die Welt ist besser als ihre Schlagzeilen. Diese Woche:",
+  "caption_question": "Welche Nachricht hat dich am meisten gefreut? 👇",
+  "alt_text": "Karussell mit sechs positiven Nachrichten der Woche aus Gesundheit, Wissenschaft und Energie.",
+  "items": [
+    {
+      "category": "Gesundheit",
+      "emoji": "✅",
+      "headline": "Namibia ist frei von Trachom",
+      "text": "Die WHO bestätigt: Die Augenkrankheit ist dort kein Gesundheitsproblem mehr. Namibia ist das 35. Land, das das geschafft hat.",
+      "source_name": "WHO via Fix the News",
+      "source_url": "https://fixthenews.com/editions/364",
+      "published": "02.12.2026",
+      "verified": true,
+      "key_fact": "Nr. 35"
+    },
+    {
+      "category": "Gesundheit",
+      "emoji": "💧",
+      "headline": "3,8 Mio. Leben durch sauberes Wasser",
+      "text": "Besserer Zugang zu Wasser, Toiletten und Seife hat seit dem Jahr 2000 rund 3,8 Millionen Menschenleben gerettet.",
+      "source_name": "Positive News",
+      "source_url": "https://www.positive.news/society/good-news-stories-from-week-50-of-2026/",
+      "published": "11.12.2026",
+      "verified": true,
+      "key_fact": "3,8 Mio."
+    },
+    {
+      "category": "Gesundheit",
+      "emoji": "💉",
+      "headline": "HIV-Schutz kommt in Afrika an",
+      "text": "Die ersten Generika der HIV-Präventionsspritze, die nur zweimal im Jahr nötig ist, sind in Sambia und Uganda eingetroffen.",
+      "source_name": "Good Good Good",
+      "source_url": "https://www.goodgoodgood.co/articles/good-news-this-week-december-5-2026",
+      "published": "05.12.2026",
+      "verified": true,
+      "key_fact": "2× pro Jahr"
+    },
+    {
+      "category": "Wissenschaft",
+      "emoji": "🔭",
+      "headline": "300 Mio. Sterne auf einem Bild",
+      "text": "Das neue Roman-Weltraumteleskop der NASA hat seine ersten Aufnahmen gezeigt, darunter ein Mosaik der Milchstraße.",
+      "source_name": "NASA",
+      "source_url": "https://www.nexthorizon.space/2026/12/5-science-news-stories-december-8-2026.html",
+      "published": "07.12.2026",
+      "verified": true,
+      "key_fact": "300 Mio."
+    },
+    {
+      "category": "Wissenschaft",
+      "emoji": "🌱",
+      "headline": "Krebsmittel aus Tabakpflanzen",
+      "text": "Forschende haben entschlüsselt, wie das Krebsmittel Taxol entsteht, und lassen es von Tabakpflanzen herstellen. Das könnte es günstiger machen.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/news/top/science/",
+      "published": "12.12.2026",
+      "verified": true,
+      "key_fact": ""
+    },
+    {
+      "category": "Energie",
+      "emoji": "🌬️",
+      "headline": "Fast 6 Gigawatt neue Windkraft",
+      "text": "Der australische Bundesstaat New South Wales fördert zehn neue Windparks, die größte Förderrunde, die es dort je gab.",
+      "source_name": "Fix the News",
+      "source_url": "https://fixthenews.com/library",
+      "published": "10.12.2026",
+      "verified": true,
+      "key_fact": "6 GW"
+    }
+  ]
+}

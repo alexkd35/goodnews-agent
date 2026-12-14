@@ -1,0 +1,65 @@
+# ── Inhalt ────────────────────────────────────────────────
+language: de
+handle: "@deinhandle"            # erscheint auf den Slides
+accent: "#FFC23D"                # nur für style: classic
+max_age_days: 3                  # nur Meldungen der letzten N Tage
+min_items: 3                     # weniger gute Meldungen → kein Post an diesem Tag
+max_items: 6                     # Meldungen pro Karussell (max. 8 → passt in 10 Slides)
+max_candidates: 40               # so viele Feed-Einträge bekommt das LLM zur Auswahl
+
+# ── Design ────────────────────────────────────────────────
+style: zeitung                   # zeitung | poster | classic
+
+# ── LLM ───────────────────────────────────────────────────
+llm:
+  provider: gemini               # gemini (kostenlos) | anthropic (Claude) | ollama (lokal) | openai
+  # model: gemini-3.8-flash      # optional, sonst Standard des Anbieters. Aktuelle Namen in Google AI Studio nachsehen
+  # Beispiele:
+  #   provider: anthropic   → model: claude-sonnet-5-5   (Key: ANTHROPIC_API_KEY)
+  #   provider: ollama      → model: llama3.1:8b         (kein Key, Ollama muss laufen)
+  #   provider: openai      → model, base_url und api_key_env selbst angeben
+verify_with_fulltext: true       # zweiter Durchgang: Fakten gegen den Artikeltext prüfen
+
+# Themen, die nie gepostet werden
+exclude_topics:
+  - Parteipolitik und Wahlen
+  - Krieg und Militär
+  - Kriminalität
+  - Promi- und Klatschmeldungen
+  - Produktwerbung und Unternehmens-PR
+  - Ergebnisse nur aus Tier- oder Zellversuchen, außer sie werden klar als solche benannt
+
+hashtags: ["goodnews", "gutenachrichten", "positivenews", "hoffnung", "wissenschaft", "fortschritt", "optimismus"]
+
+# ── Quellen ───────────────────────────────────────────────
+# trust: primary  = Agentur, Institution, Fachmedium
+#        curated  = Good-News-Kurator (wird strenger geprüft)
+feeds:
+  - {name: "WHO",               url: "https://www.who.int/rss-feeds/news-english.xml",                     trust: primary}
+  - {name: "NASA",              url: "https://www.nasa.gov/news-release/feed/",                            trust: primary}
+  - {name: "ScienceDaily",      url: "https://www.sciencedaily.com/rss/top/science.xml",                   trust: primary}
+  - {name: "Nature",            url: "https://www.nature.com/nature.rss",                                  trust: primary}
+  - {name: "BBC Science",       url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",      trust: primary}
+  - {name: "ORF Science",       url: "https://rss.orf.at/science.xml",                                     trust: primary}
+  - {name: "The Guardian – The Upside", url: "https://www.theguardian.com/world/series/the-upside/rss",     trust: curated}
+  - {name: "Positive News",     url: "https://www.positive.news/feed/",                                    trust: curated}
+  - {name: "Fix the News",      url: "https://substack.fixthenews.com/feed",                               trust: curated}
+  - {name: "Reasons to be Cheerful", url: "https://reasonstobecheerful.world/feed/",                       trust: curated}
+
+# ── Freigabe ──────────────────────────────────────────────
+approval:
+  enabled: true                  # Vorschau per Telegram, Posten erst nach Klick
+  timeout_minutes: 180           # ohne Antwort wird nichts gepostet
+
+# ── Bild-Hosting (Instagram braucht öffentliche URLs) ────
+hosting:
+  backend: github                # github | s3
+  github_branch: media           # Bilder landen in diesem Branch (Repo muss öffentlich sein)
+  s3_prefix: goodnews/
+
+# ── Instagram ─────────────────────────────────────────────
+instagram:
+  # Instagram-Login (Creator/Business ohne FB-Seite): https://graph.instagram.com
+  # Facebook-Login (mit verknüpfter FB-Seite):          https://graph.facebook.com
+  graph_base: https://graph.facebook.com
+  api_version: v21.0

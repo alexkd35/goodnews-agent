@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goodnews-agent"
+version = "1.0.0"
+description = "Täglicher Agent: sammelt positive Nachrichten, prüft sie, rendert ein Instagram-Karussell und postet nach Freigabe."
+requires-python = ">=3.10"
+dependencies = [
+  "anthropic>=0.40",
+  "openai>=1.40",
+  "feedparser>=6.0",
+  "requests>=2.31",
+  "trafilatura>=1.8",
+  "jinja2>=3.1",
+  "playwright>=1.44",
+  "pyyaml>=6.0",
+  "python-dotenv>=1.0",
+  "boto3>=1.34",
+]
+
+[project.scripts]
+goodnews = "goodnews.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+goodnews = ["templates/*.j2", "demo_post.json", "fonts/*"]
