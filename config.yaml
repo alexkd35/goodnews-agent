@@ -18,6 +18,9 @@ llm:
   #   provider: anthropic   → model: claude-sonnet-5-5   (Key: ANTHROPIC_API_KEY)
   #   provider: ollama      → model: llama3.1:8b         (kein Key, Ollama muss laufen)
   #   provider: openai      → model, base_url und api_key_env selbst angeben
+  # reasoning_effort: low       # Gemini: wie lange das Modell "nachdenkt" (none | low | medium | high)
+  # max_output_tokens: 16000    # Obergrenze für Antwort inkl. Denk-Tokens
+  # retry_waits: [15, 30, 60, 120, 180]   # Wartezeiten in Sekunden bei Überlastung (503/429)
 verify_with_fulltext: true       # zweiter Durchgang: Fakten gegen den Artikeltext prüfen
 
 # Themen, die nie gepostet werden

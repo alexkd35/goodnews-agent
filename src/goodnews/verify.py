@@ -71,7 +71,15 @@ def verify(llm: LLM, cfg: dict, post: dict) -> dict:
             }
         )
 
-    result = llm.structured(SYSTEM, json.dumps(blocks, ensure_ascii=False), VERIFY_TOOL, max_tokens=3000)
+    try:
+        result = llm.structured(SYSTEM, json.dumps(blocks, ensure_ascii=False), VERIFY_TOOL, max_tokens=3000)
+    except Exception as exc:
+        # Faktencheck nicht möglich: weitermachen, aber jede Meldung als ungeprüft markieren.
+        # Du siehst das im Prüfbericht (⚠️) und entscheidest selbst.
+        log.warning("Faktencheck fehlgeschlagen, Meldungen bleiben ungeprüft: %s", exc)
+        for it in post["items"]:
+            it["verified"], it["note"] = False, "Faktencheck fehlgeschlagen – bitte selbst prüfen"
+        return post
     verdicts = {v["source_id"]: v for v in result.get("verdicts", [])}
 
     kept = []
