@@ -2,6 +2,7 @@
 
   goodnews demo              Beispiel-Post ohne API-Keys rendern (zum Ausprobieren)
   goodnews run --dry-run     Feeds + Claude + Prüfung + Bilder, aber nichts posten
+  goodnews run --preview     wie Dry-Run, schickt Slides + Caption per Telegram (du postest selbst)
   goodnews run               Kompletter Lauf mit Telegram-Freigabe und Instagram-Post
 """
 from __future__ import annotations
@@ -61,7 +62,7 @@ def cmd_demo(cfg: dict, out: Path) -> None:
     print(f"\n{len(paths)} Slides in {out}/\n\n{caption}")
 
 
-def cmd_run(cfg: dict, out: Path, dry_run: bool, no_approval: bool) -> int:
+def cmd_run(cfg: dict, out: Path, dry_run: bool, no_approval: bool, preview: bool = False) -> int:
     from .curate import curate
     from .llm import LLM
     from .feeds import fetch_feeds
@@ -106,6 +107,15 @@ def cmd_run(cfg: dict, out: Path, dry_run: bool, no_approval: bool) -> int:
         return 0
 
     used = [it["source_url"] for it in post["items"]]
+    if preview:
+        if not tg:
+            log.error("Preview braucht TELEGRAM_BOT_TOKEN und TELEGRAM_CHAT_ID.")
+            return 1
+        tg.send_preview(paths, caption, report(post))
+        save_seen(seen_path, seen, used)
+        log.info("Vorschau per Telegram gesendet.")
+        return 0
+
     if cfg["approval"]["enabled"] and not no_approval:
         if not tg:
             log.error("Freigabe aktiv, aber TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID fehlen.")
@@ -129,7 +139,7 @@ def cmd_run(cfg: dict, out: Path, dry_run: bool, no_approval: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> None:
-    load_dotenv()
+    load_dotenv(ROOT / ".env")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S")
 
     ap = argparse.ArgumentParser(prog="goodnews", description="Täglicher Good-News-Agent für Instagram")
@@ -137,6 +147,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--out", default="out")
     ap.add_argument("--dry-run", action="store_true", help="nur rendern, nicht posten")
+    ap.add_argument("--preview", action="store_true", help="Slides + Caption per Telegram schicken, nicht posten")
     ap.add_argument("--style", choices=["zeitung", "poster", "classic"], help="Design überschreiben")
     ap.add_argument("--no-approval", action="store_true", help="ohne Telegram-Freigabe posten (nicht empfohlen)")
     args = ap.parse_args(argv)
@@ -149,7 +160,7 @@ def main(argv: list[str] | None = None) -> None:
         cmd_demo(cfg, out / "demo" / cfg.get("style", "zeitung"))
         return
     try:
-        sys.exit(cmd_run(cfg, out, args.dry_run, args.no_approval))
+        sys.exit(cmd_run(cfg, out, args.dry_run, args.no_approval, args.preview))
     except Exception:
         log.exception("Lauf fehlgeschlagen")
         token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")

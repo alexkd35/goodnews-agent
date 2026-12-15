@@ -27,6 +27,19 @@ class TelegramApprover:
     def send(self, text: str) -> None:
         self._call("sendMessage", chat_id=self.chat_id, text=text[:4096], disable_web_page_preview="true")
 
+    def _send_images(self, images: list[Path]) -> None:
+        files, media = {}, []
+        for i, p in enumerate(images[:10]):
+            files[f"img{i}"] = (p.name, p.read_bytes(), "image/jpeg")
+            media.append({"type": "photo", "media": f"attach://img{i}"})
+        self._call("sendMediaGroup", http_timeout=120, files=files, chat_id=self.chat_id, media=json.dumps(media))
+
+    def send_preview(self, images: list[Path], caption: str, report: str) -> None:
+        """Nur Vorschau schicken: Bilder + Caption zum Kopieren + Prüfbericht. Kein Posten."""
+        self._send_images(images)
+        self.send(caption)
+        self.send("— Prüfbericht —\n" + report)
+
     def _drain(self) -> int:
         """Alte Updates überspringen, damit kein alter Klick zählt."""
         updates = self._call("getUpdates", offset=-1, timeout=0)
@@ -36,11 +49,7 @@ class TelegramApprover:
         offset = self._drain()
         nonce = secrets.token_hex(4)
 
-        files, media = {}, []
-        for i, p in enumerate(images[:10]):
-            files[f"img{i}"] = (p.name, p.read_bytes(), "image/jpeg")
-            media.append({"type": "photo", "media": f"attach://img{i}"})
-        self._call("sendMediaGroup", http_timeout=120, files=files, chat_id=self.chat_id, media=json.dumps(media))
+        self._send_images(images)
 
         keyboard = {"inline_keyboard": [[{"text": "✅ Posten", "callback_data": f"ok:{nonce}"},
                                          {"text": "🗑 Verwerfen", "callback_data": f"no:{nonce}"}]]}
