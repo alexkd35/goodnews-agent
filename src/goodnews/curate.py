@@ -49,6 +49,7 @@ POST_TOOL = {
 
 def _system_prompt(cfg: dict) -> str:
     excluded = "\n".join(f"- {t}" for t in cfg["exclude_topics"])
+    focus = f"\n\nSchwerpunkt: {cfg['focus']}" if cfg.get("focus") else ""
     return f"""Du bist Redakteur:in eines seriösen Good-News-Accounts auf Instagram. Sprache: Deutsch.
 
 Aufgabe: Wähle aus den gelieferten Feed-Einträgen {cfg['min_items']}–{cfg['max_items']} Meldungen, die
@@ -64,7 +65,8 @@ Harte Regeln:
 6. Mische Kategorien, wenn möglich. Keine zwei Meldungen zum selben Ereignis.
 7. Headlines kurz und konkret (max. 42 Zeichen), Text sachlich und warm, ohne Ausrufezeichen-Flut.
 8. key_fact nur, wenn die Zahl wörtlich in der Quelle steht. Sonst leerer String.
-9. source_id muss exakt eine id aus den Daten sein."""
+9. source_id muss exakt eine id aus den Daten sein.
+10. Allgemeine Nachrichtenfeeds enthalten viele negative Meldungen. Nimm nur Meldungen, deren Kern eindeutig positiv ist.{focus}"""
 
 
 def curate(llm: LLM, cfg: dict, items: list[NewsItem]) -> dict:

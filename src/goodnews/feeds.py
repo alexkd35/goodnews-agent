@@ -99,5 +99,22 @@ def fetch_feeds(feeds: list[dict], max_age_days: int, seen_urls: set[str]) -> li
             count += 1
         log.info("Feed %-28s %3d neue Einträge", feed["name"], count)
 
-    items.sort(key=lambda i: i.published, reverse=True)
-    return items
+    return _interleave(items)
+
+
+def _interleave(items: list[NewsItem]) -> list[NewsItem]:
+    """Abwechselnd aus jedem Feed nehmen (jeweils neueste zuerst).
+
+    So füllt ein großer Feed wie ORF News nicht alle Plätze, wenn die Kandidaten
+    später auf max_candidates gekürzt werden.
+    """
+    by_source: dict[str, list[NewsItem]] = {}
+    for it in sorted(items, key=lambda i: i.published, reverse=True):
+        by_source.setdefault(it.source, []).append(it)
+    queues = list(by_source.values())
+    result: list[NewsItem] = []
+    while any(queues):
+        for q in queues:
+            if q:
+                result.append(q.pop(0))
+    return result

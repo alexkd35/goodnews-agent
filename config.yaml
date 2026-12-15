@@ -5,7 +5,7 @@ accent: "#FFC23D"                # nur für style: classic
 max_age_days: 3                  # nur Meldungen der letzten N Tage
 min_items: 3                     # weniger gute Meldungen → kein Post an diesem Tag
 max_items: 6                     # Meldungen pro Karussell (max. 8 → passt in 10 Slides)
-max_candidates: 40               # so viele Feed-Einträge bekommt das LLM zur Auswahl
+max_candidates: 70               # so viele Feed-Einträge bekommt das LLM zur Auswahl (gleichmäßig über alle Feeds)
 
 # ── Design ────────────────────────────────────────────────
 style: zeitung                   # zeitung | poster | classic
@@ -29,22 +29,28 @@ exclude_topics:
   - Produktwerbung und Unternehmens-PR
   - Ergebnisse nur aus Tier- oder Zellversuchen, außer sie werden klar als solche benannt
 
-hashtags: ["goodnews", "gutenachrichten", "positivenews", "hoffnung", "wissenschaft", "fortschritt", "optimismus"]
+hashtags: ["gutenachrichten", "goodnews", "positivenachrichten", "zuversicht", "wissenschaft", "österreich", "deutschland", "schweiz", "fortschritt"]
 
 # ── Quellen ───────────────────────────────────────────────
-# trust: primary  = Agentur, Institution, Fachmedium
-#        curated  = Good-News-Kurator (wird strenger geprüft)
+# Nur deutschsprachige, seriöse Medien aus Österreich, Deutschland und der Schweiz.
+# trust: primary = öffentlich-rechtlich / Qualitätsmedium / Fachmedium
+# max_entries: so viele neueste Einträge pro Feed (allgemeine News-Feeds begrenzen)
 feeds:
-  - {name: "WHO",               url: "https://www.who.int/rss-feeds/news-english.xml",                     trust: primary}
-  - {name: "NASA",              url: "https://www.nasa.gov/news-release/feed/",                            trust: primary}
-  - {name: "ScienceDaily",      url: "https://www.sciencedaily.com/rss/top/science.xml",                   trust: primary}
-  - {name: "Nature",            url: "https://www.nature.com/nature.rss",                                  trust: primary}
-  - {name: "BBC Science",       url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",      trust: primary}
-  - {name: "ORF Science",       url: "https://rss.orf.at/science.xml",                                     trust: primary}
-  - {name: "The Guardian – The Upside", url: "https://www.theguardian.com/world/series/the-upside/rss",     trust: curated}
-  - {name: "Positive News",     url: "https://www.positive.news/feed/",                                    trust: curated}
-  - {name: "Fix the News",      url: "https://substack.fixthenews.com/feed",                               trust: curated}
-  - {name: "Reasons to be Cheerful", url: "https://reasonstobecheerful.world/feed/",                       trust: curated}
+  # Österreich
+  - {name: "ORF Science",              url: "https://rss.orf.at/science.xml",                                      trust: primary}
+  - {name: "ORF News",                 url: "https://rss.orf.at/news.xml",                                         trust: primary, max_entries: 40}
+  - {name: "Der Standard Wissenschaft", url: "https://www.derstandard.at/rss/wissenschaft",                         trust: primary}
+  # Deutschland
+  - {name: "Deutschlandfunk Wissen",   url: "https://www.deutschlandfunk.de/wissen-106.rss",                       trust: primary}
+  - {name: "tagesschau Wissen",        url: "https://www.tagesschau.de/wissen/index~rss2.xml",                     trust: primary}
+  - {name: "Spektrum.de",              url: "https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406",       trust: primary}
+  - {name: "SPIEGEL Wissenschaft",     url: "https://www.spiegel.de/wissenschaft/index.rss",                       trust: primary}
+  # Schweiz
+  - {name: "SRF News Schweiz",         url: "https://www.srf.ch/news/bnf/rss/1890",                                trust: primary, max_entries: 30}
+  - {name: "SRF Wissen",               url: "https://www.srf.ch/bnf/rss/19920122",                                 trust: primary}
+
+# Regionaler Schwerpunkt für die Auswahl
+focus: "Bevorzuge Meldungen mit Bezug zu Österreich, Deutschland oder der Schweiz. Internationale Meldungen aus diesen Quellen sind erlaubt, wenn sie besonders stark sind."
 
 # ── Freigabe ──────────────────────────────────────────────
 approval:
