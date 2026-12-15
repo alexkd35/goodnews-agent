@@ -1,6 +1,6 @@
 # ── Inhalt ────────────────────────────────────────────────
 language: de
-handle: "@deinhandle"            # erscheint auf den Slides
+handle: "@gut.gelaufen"            # erscheint auf den Slides
 accent: "#FFC23D"                # nur für style: classic
 max_age_days: 3                  # nur Meldungen der letzten N Tage
 min_items: 3                     # weniger gute Meldungen → kein Post an diesem Tag
