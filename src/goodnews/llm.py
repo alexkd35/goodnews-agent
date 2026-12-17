@@ -19,7 +19,8 @@ log = logging.getLogger(__name__)
 PRESETS = {
     "anthropic": {"model": "claude-sonnet-5-5", "api_key_env": "ANTHROPIC_API_KEY"},
     "gemini": {"model": "gemini-3.8-flash", "api_key_env": "GEMINI_API_KEY",
-               "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/"},
+               "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+               "fallback_models": ["gemini-3.6-flash", "gemini-3.5-flash-lite"]},
     "ollama": {"model": "llama3.1:8b", "api_key_env": None, "base_url": "http://localhost:11434/v1"},
     "openai": {"model": "", "api_key_env": "OPENAI_API_KEY", "base_url": None},
 }
@@ -43,6 +44,9 @@ class LLM:
         preset = PRESETS[provider]
         self.provider = provider
         self.model = conf.get("model") or cfg.get("model") or preset["model"]
+        # Ersatzmodelle, falls das Hauptmodell überlastet ist (gleicher Anbieter, gleicher Key)
+        fallbacks = conf.get("fallback_models", preset.get("fallback_models")) or []
+        self.models = list(dict.fromkeys([self.model, *fallbacks]))
         key_env = conf.get("api_key_env", preset["api_key_env"])
         api_key = os.environ.get(key_env) if key_env else "ollama"
         if key_env and not api_key:
@@ -74,24 +78,35 @@ class LLM:
         return self._openai_structured(system, user, tool)
 
     def _create(self, **kwargs):
-        """API-Aufruf mit geduldigem Wiederholen bei Überlastung (429/5xx)."""
+        """API-Aufruf; bei Überlastung (429/5xx) erst Ersatzmodelle probieren, dann warten."""
         kwargs.setdefault("max_tokens", self.max_output_tokens)
         if self.reasoning_effort:
             kwargs["extra_body"] = {"reasoning_effort": self.reasoning_effort}
+        last_exc = None
         for attempt, wait in enumerate([0, *self.retry_waits]):
             if wait:
-                log.warning("Anbieter überlastet, warte %d s (Versuch %d/%d)", wait, attempt + 1,
+                log.warning("Alle Modelle überlastet, warte %d s (Versuch %d/%d)", wait, attempt + 1,
                             len(self.retry_waits) + 1)
                 time.sleep(wait)
-            try:
-                return self.client.chat.completions.create(model=self.model, **kwargs)
-            except Exception as exc:
-                status = getattr(exc, "status_code", None)
-                transient = status in (429, 500, 502, 503, 504) or "timed out" in str(exc).lower() \
-                    or "connection" in type(exc).__name__.lower()
-                if not transient or attempt == len(self.retry_waits):
-                    raise
-                log.info("Vorübergehender Fehler: %s", exc)
+            for model in list(self.models):
+                try:
+                    resp = self.client.chat.completions.create(model=model, **kwargs)
+                    if model != self.model:
+                        log.info("Antwort kam vom Ersatzmodell %s", model)
+                    return resp
+                except Exception as exc:
+                    status = getattr(exc, "status_code", None)
+                    transient = status in (429, 500, 502, 503, 504) or "timed out" in str(exc).lower() \
+                        or "connection" in type(exc).__name__.lower()
+                    if transient:
+                        last_exc = exc
+                        log.info("%s: vorübergehender Fehler: %s", model, exc)
+                    elif model != self.model:
+                        log.warning("Ersatzmodell %s nicht nutzbar, wird übersprungen: %s", model, exc)
+                        self.models.remove(model)
+                    else:
+                        raise
+        raise last_exc
 
     def _openai_structured(self, system: str, user: str, tool: dict) -> dict:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
